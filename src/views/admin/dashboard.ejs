@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin – BarberBook</title>
+    <link href="/css/output.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <%- include('../partials/navbar') %>
+
+    <main class="flex-1">
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Adminpanel</h1>
+                <a href="/admin/services"
+                    class="bg-black text-white px-5 py-3 rounded-2xl text-sm font-medium hover:opacity-80 transition text-center">
+                    Hantera tjänster
+                </a>
+            </div>
+
+            <% if (success === 'paid') { %>
+                <div class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-800">Betalning markerad som betald!</div>
+            <% } else if (success) { %>
+                <div class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-800">Uppdaterat!</div>
+            <% } %>
+            <% if (error) { %>
+                <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-800"><%= error %></div>
+            <% } %>
+
+            <div class="grid sm:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white rounded-3xl border border-gray-200 p-6">
+                    <p class="text-gray-500 text-sm">Antal tjänster</p>
+                    <p class="text-4xl font-bold text-gray-900 mt-1"><%= serviceCount %></p>
+                </div>
+                <div class="bg-white rounded-3xl border border-gray-200 p-6">
+                    <p class="text-gray-500 text-sm">Antal bokningar</p>
+                    <p class="text-4xl font-bold text-gray-900 mt-1"><%= bookingCount %></p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 md:p-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">Alla bokningar</h2>
+
+                <% if (!allBookings || allBookings.length === 0) { %>
+                    <p class="text-gray-500 text-center py-6">Inga bokningar.</p>
+                <% } else { %>
+                    <div class="space-y-4">
+                        <% allBookings.forEach((item) => { %>
+                            <div class="border border-gray-100 rounded-2xl p-4">
+                                <div class="grid grid-cols-2 md:grid-cols-6 gap-3 text-sm mb-4">
+                                    <div>
+                                        <p class="text-gray-400">Personal</p>
+                                        <p class="font-semibold">
+                                            <%= item.staffFirst ? item.staffFirst + ' ' + item.staffLast : '—' %>
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Tjänst</p>
+                                        <p class="font-semibold"><%= item.serviceName %></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Datum</p>
+                                        <p class="font-semibold"><%= item.booking.date %></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Tid</p>
+                                        <p class="font-semibold"><%= item.booking.start_time %></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Status</p>
+                                        <%- include('../partials/status-badge', { status: item.booking.status }) %>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Betalning</p>
+                                        <% if (item.payment) { %>
+                                            <%- include('../partials/payment-badge', { status: item.payment.status }) %>
+                                            <p class="text-xs text-gray-400"><%= item.payment.amount %> kr</p>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <% if (item.payment && item.payment.status === 'pending') { %>
+                                        <form action="/admin/payments/<%= item.payment.id %>/paid" method="POST">
+                                            <button type="submit" class="px-4 py-2 rounded-xl bg-green-600 text-white text-sm hover:opacity-80">
+                                                Markera betald
+                                            </button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                                <form action="/admin/bookings/<%= item.booking.id %>/status" method="POST" class="flex flex-wrap gap-2">
+                                    <select name="status" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                                        <option value="pending" <%= item.booking.status === 'pending' ? 'selected' : '' %>>Väntar</option>
+                                        <option value="confirmed" <%= item.booking.status === 'confirmed' ? 'selected' : '' %>>Bekräftad</option>
+                                        <option value="cancelled" <%= item.booking.status === 'cancelled' ? 'selected' : '' %>>Avbokad</option>
+                                    </select>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-black text-white text-sm hover:opacity-80">
+                                        Uppdatera
+                                    </button>
+                                </form>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </div>
+
+        </section>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

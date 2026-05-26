@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BarberBook – Hem</title>
+    <link href="/css/output.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <%- include('partials/navbar') %>
+
+    <main class="flex-1">
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="max-w-3xl mx-auto px-4 pt-8">
+                <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-800 text-center">
+                    <%= error %>
+                </div>
+            </div>
+        <% } %>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+            <div class="text-center max-w-3xl mx-auto">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-900 leading-tight">
+                    Din frisör.<br />Boka på några sekunder.
+                </h1>
+                <p class="text-gray-500 text-lg mt-6">
+                    Välj tjänst, personal och tid – enkelt från mobil eller dator.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mt-10">
+                    <a href="/book"
+                        class="bg-black text-white px-8 py-4 rounded-2xl text-lg font-medium hover:opacity-80 transition">
+                        Boka tid
+                    </a>
+                    <a href="/services"
+                        class="bg-white text-gray-900 border border-gray-300 px-8 py-4 rounded-2xl text-lg font-medium hover:bg-gray-50 transition">
+                        Se tjänster
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <% if (user) { %>
+            <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+                <div class="bg-white rounded-3xl border border-gray-200 p-6 md:p-8">
+                    <p class="text-sm text-gray-500 mb-1">Inloggad som</p>
+                    <p class="font-bold text-gray-900 text-lg">
+                        <%= user.first_name %> <%= user.last_name %>
+                        <span class="text-sm font-normal text-gray-400 capitalize">(<%= user.role %>)</span>
+                    </p>
+
+                    <div class="flex flex-wrap gap-3 mt-5">
+                        <% if (user.role === 'customer') { %>
+                            <a href="/profile" class="px-5 py-2 rounded-xl bg-black text-white text-sm hover:opacity-80">Min profil</a>
+                        <% } %>
+                        <% if (user.role === 'staff') { %>
+                            <a href="/staff" class="px-5 py-2 rounded-xl bg-black text-white text-sm hover:opacity-80">Personalpanel</a>
+                            <a href="/staff/availability" class="px-5 py-2 rounded-xl border border-gray-300 text-sm hover:bg-gray-50">Lägg till tider</a>
+                        <% } %>
+                        <% if (user.role === 'admin') { %>
+                            <a href="/admin" class="px-5 py-2 rounded-xl bg-black text-white text-sm hover:opacity-80">Adminpanel</a>
+                            <a href="/admin/services" class="px-5 py-2 rounded-xl border border-gray-300 text-sm hover:bg-gray-50">Hantera tjänster</a>
+                        <% } %>
+                    </div>
+                </div>
+            </section>
+        <% } else { %>
+            <p class="text-center text-gray-400 text-sm pb-16">
+                Har du konto?
+                <a href="/login" class="text-gray-900 underline hover:no-underline">Logga in</a>
+            </p>
+        <% } %>
+
+        <section class="bg-white border-y border-gray-200 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-8 text-center">
+                <div>
+                    <p class="text-3xl font-bold text-gray-900">1</p>
+                    <p class="font-semibold mt-2">Välj tjänst</p>
+                    <p class="text-gray-500 text-sm mt-1">Klippning, fade, skägg m.m.</p>
+                </div>
+                <div>
+                    <p class="text-3xl font-bold text-gray-900">2</p>
+                    <p class="font-semibold mt-2">Välj personal & datum</p>
+                    <p class="text-gray-500 text-sm mt-1">Se lediga tider direkt</p>
+                </div>
+                <div>
+                    <p class="text-3xl font-bold text-gray-900">3</p>
+                    <p class="font-semibold mt-2">Bekräfta</p>
+                    <p class="text-gray-500 text-sm mt-1">Klart – vi ses!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <%- include('partials/footer') %>
+</body>
+</html>

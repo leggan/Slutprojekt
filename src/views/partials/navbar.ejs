@@ -1,0 +1,84 @@
+<header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+
+            <a href="/" class="text-xl font-bold text-gray-900 tracking-tight">
+                Barber<span class="text-gray-500">Book</span>
+            </a>
+
+            <!-- meny för stor skärm -->
+            <div class="hidden md:flex items-center gap-5 text-sm font-medium">
+                <a href="/" class="text-gray-600 hover:text-black transition">Hem</a>
+                <a href="/services" class="text-gray-600 hover:text-black transition">Tjänster</a>
+                <a href="/reviews" class="text-gray-600 hover:text-black transition">Omdömen</a>
+                <a href="/book" class="text-gray-600 hover:text-black transition">Boka</a>
+
+                <% if (user) { %>
+                    <% if (user.role === 'staff') { %>
+                        <a href="/staff" class="text-gray-600 hover:text-black transition">Panel</a>
+                        <a href="/staff/availability" class="text-gray-600 hover:text-black transition">Tider</a>
+                    <% } %>
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin" class="text-gray-600 hover:text-black transition">Admin</a>
+                        <a href="/admin/services" class="text-gray-600 hover:text-black transition">Tjänster</a>
+                    <% } %>
+                    <% if (user.role === 'customer') { %>
+                        <a href="/profile" class="text-gray-600 hover:text-black transition">Profil</a>
+                    <% } %>
+                    <form action="/logout" method="POST" class="inline">
+                        <button type="submit" class="text-gray-600 hover:text-black transition">Logga ut</button>
+                    </form>
+                <% } else { %>
+                    <a href="/login" class="text-gray-600 hover:text-black transition">Logga in</a>
+                    <a href="/register" class="bg-black text-white px-4 py-2 rounded-xl hover:opacity-80 transition">
+                        Registrera
+                    </a>
+                <% } %>
+            </div>
+
+            <button id="menuBtn" type="button" class="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100" aria-label="Meny">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+
+        <div id="mobileMenu" class="hidden md:hidden pb-4 space-y-1 text-sm font-medium">
+            <a href="/" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Hem</a>
+            <a href="/services" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Tjänster</a>
+            <a href="/reviews" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Omdömen</a>
+            <a href="/book" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Boka</a>
+
+            <% if (user) { %>
+                <% if (user.role === 'staff') { %>
+                    <a href="/staff" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Panel</a>
+                    <a href="/staff/availability" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Tider</a>
+                <% } %>
+                <% if (user.role === 'admin') { %>
+                    <a href="/admin" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Admin</a>
+                    <a href="/admin/services" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Hantera tjänster</a>
+                <% } %>
+                <% if (user.role === 'customer') { %>
+                    <a href="/profile" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Profil</a>
+                <% } %>
+                <form action="/logout" method="POST">
+                    <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">
+                        Logga ut
+                    </button>
+                </form>
+            <% } else { %>
+                <a href="/login" class="block px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100">Logga in</a>
+                <a href="/register" class="block px-3 py-2 rounded-lg bg-black text-white text-center">Registrera</a>
+            <% } %>
+        </div>
+    </nav>
+</header>
+
+<script>
+    // öppna stäng mobilmeny
+    const menuBtn = document.getElementById("menuBtn")
+    const mobileMenu = document.getElementById("mobileMenu")
+    if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener("click", () => mobileMenu.classList.toggle("hidden"))
+    }
+</script>

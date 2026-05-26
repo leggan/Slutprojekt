@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalpanel – BarberBook</title>
+    <link href="/css/output.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <%- include('../partials/navbar') %>
+
+    <main class="flex-1">
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Personalpanel</h1>
+                    <p class="text-gray-500 mt-1"><%= staffMember.specialty %></p>
+                </div>
+                <a href="/staff/availability"
+                    class="bg-black text-white px-5 py-3 rounded-2xl text-sm font-medium hover:opacity-80 transition text-center">
+                    Hantera tider
+                </a>
+            </div>
+
+            <% if (success === 'paid') { %>
+                <div class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-800">
+                    Betalning markerad som betald!
+                </div>
+            <% } else if (success) { %>
+                <div class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-800">
+                    Uppdaterat!
+                </div>
+            <% } %>
+            <% if (error) { %>
+                <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 md:p-8 mb-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">Kommande bokningar</h2>
+
+                <% if (!upcoming || upcoming.length === 0) { %>
+                    <p class="text-gray-500 text-center py-6">Inga kommande bokningar.</p>
+                <% } else { %>
+                    <div class="space-y-4">
+                        <% upcoming.forEach((item) => { %>
+                            <div class="border border-gray-100 rounded-2xl p-4">
+                                <div class="grid grid-cols-2 md:grid-cols-6 gap-3 text-sm mb-4">
+                                    <div>
+                                        <p class="text-gray-400">Kund</p>
+                                        <p class="font-semibold text-gray-900">
+                                            <% if (item.customerFirst) { %>
+                                                <%= item.customerFirst %> <%= item.customerLast %>
+                                            <% } else { %>
+                                                <%= item.booking.guest_name %> (gäst)
+                                            <% } %>
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Tjänst</p>
+                                        <p class="font-semibold"><%= item.serviceName %></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Datum</p>
+                                        <p class="font-semibold"><%= item.booking.date %></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Tid</p>
+                                        <p class="font-semibold">
+                                            <%= item.booking.start_time %> – <%= item.booking.end_time %>
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Status</p>
+                                        <%- include('../partials/status-badge', { status: item.booking.status }) %>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-400">Betalning</p>
+                                        <% if (item.payment) { %>
+                                            <%- include('../partials/payment-badge', { status: item.payment.status }) %>
+                                            <p class="text-xs text-gray-400"><%= item.payment.amount %> kr</p>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <% if (item.payment && item.payment.status === 'pending') { %>
+                                        <form action="/staff/payments/<%= item.payment.id %>/paid" method="POST">
+                                            <button type="submit" class="px-4 py-2 rounded-xl bg-green-600 text-white text-sm hover:opacity-80">
+                                                Markera betald
+                                            </button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                                <form action="/staff/bookings/<%= item.booking.id %>/status" method="POST" class="flex flex-wrap gap-2">
+                                    <select name="status" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                                        <option value="pending" <%= item.booking.status === 'pending' ? 'selected' : '' %>>Väntar</option>
+                                        <option value="confirmed" <%= item.booking.status === 'confirmed' ? 'selected' : '' %>>Bekräftad</option>
+                                        <option value="cancelled" <%= item.booking.status === 'cancelled' ? 'selected' : '' %>>Avbokad</option>
+                                    </select>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-black text-white text-sm hover:opacity-80">
+                                        Uppdatera
+                                    </button>
+                                </form>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 md:p-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">Alla bokningar</h2>
+                <% if (!allBookings || allBookings.length === 0) { %>
+                    <p class="text-gray-500 text-center py-6">Inga bokningar ännu.</p>
+                <% } else { %>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-gray-500 border-b">
+                                <tr>
+                                    <th class="py-3 pr-4">Kund</th>
+                                    <th class="py-3 pr-4">Tjänst</th>
+                                    <th class="py-3 pr-4">Datum</th>
+                                    <th class="py-3 pr-4">Tid</th>
+                                    <th class="py-3 pr-4">Status</th>
+                                    <th class="py-3">Betalning</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% allBookings.forEach((item) => { %>
+                                    <tr class="border-b border-gray-50">
+                                        <td class="py-3 pr-4 font-medium">
+                                            <%= item.customerFirst ? item.customerFirst + ' ' + item.customerLast : item.booking.guest_name %>
+                                        </td>
+                                        <td class="py-3 pr-4"><%= item.serviceName %></td>
+                                        <td class="py-3 pr-4"><%= item.booking.date %></td>
+                                        <td class="py-3 pr-4"><%= item.booking.start_time %></td>
+                                        <td class="py-3 pr-4">
+                                            <%- include('../partials/status-badge', { status: item.booking.status }) %>
+                                        </td>
+                                        <td class="py-3">
+                                            <% if (item.payment) { %>
+                                                <%- include('../partials/payment-badge', { status: item.payment.status }) %>
+                                            <% } else { %>—<% } %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </div>
+
+        </section>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

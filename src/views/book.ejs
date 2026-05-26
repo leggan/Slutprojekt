@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boka tid – BarberBook</title>
+    <link href="/css/output.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <%- include('partials/navbar') %>
+
+    <main class="flex-1">
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+
+            <%- include('partials/alerts', { success: success, error: error, successMessage: 'Din bokning är skapad!' }) %>
+
+            <div class="text-center mb-10">
+                <h1 class="text-3xl md:text-5xl font-bold text-gray-900">
+                    Boka tid
+                </h1>
+                <p class="text-gray-500 mt-3 text-base md:text-lg">
+                    Välj tjänst, personal och tid för din bokning.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-200 p-6 md:p-8">
+
+                <form action="/book" method="POST" class="space-y-8" id="bookingForm">
+
+                    <% if(!user) { %>
+
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-5">
+                                Kontaktinformation
+                            </h2>
+
+                            <div class="grid md:grid-cols-2 gap-5">
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Namn</label>
+                                    <input type="text" name="guest_name" required minlength="2"
+                                        class="w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black"
+                                        placeholder="Ditt namn">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Telefonnummer</label>
+                                    <input type="tel" name="guest_phone" required pattern="[0-9+\-\s]{7,15}"
+                                        class="w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black"
+                                        placeholder="0701234567">
+                                </div>
+
+                            </div>
+
+                            <div class="mt-5">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" name="guest_email" required
+                                    class="w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black"
+                                    placeholder="email@gmail.com">
+                            </div>
+                        </div>
+
+                    <% } %>
+
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-5">
+                            Bokningsinformation
+                        </h2>
+
+                        <div class="grid md:grid-cols-2 gap-5">
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tjänst</label>
+                                <select name="service_id" required id="service"
+                                    class="w-full rounded-2xl border border-gray-300 px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                                    <option value="">Välj tjänst</option>
+                                    <% services.forEach((service) => { %>
+                                        <option value="<%= service.id %>" <%= String(selectedService) === String(service.id) ? 'selected' : '' %>>
+                                            <%= service.name %> - <%= service.price %> kr (<%= service.duration %> min)
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Personal</label>
+                                <select name="staff_id" required id="staff"
+                                    class="w-full rounded-2xl border border-gray-300 px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                                    <option value="">Välj personal</option>
+                                    <% staffs.forEach((person) => { %>
+                                        <option value="<%= person.staff.id %>">
+                                            <%= person.users.first_name + ' ' + person.users.last_name %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Datum</label>
+                                <input type="date" name="date" required id="date"
+                                    class="w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tid</label>
+                                <select name="start_time" required id="time"
+                                    class="w-full rounded-2xl border border-gray-300 px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                                    <option value="" disabled selected>
+                                        Välj först frisör, tjänst och datum
+                                    </option>
+                                </select>
+                                <p id="timeHint" class="text-sm text-gray-400 mt-2 hidden">Hämtar lediga tider...</p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <button id="submitBtn" type="submit" disabled
+                        class="w-full bg-black text-white py-4 rounded-2xl text-lg font-medium hover:opacity-80 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        Bekräfta bokning
+                    </button>
+
+                </form>
+
+            </div>
+        </section>
+    </main>
+
+    <%- include('partials/footer') %>
+
+    <script>
+        const staffSelect = document.getElementById("staff")
+        const serviceSelect = document.getElementById("service")
+        const dateInput = document.getElementById("date")
+        const submitBtn = document.getElementById("submitBtn")
+        const timeSelect = document.getElementById("time")
+        const timeHint = document.getElementById("timeHint")
+        const bookingForm = document.getElementById("bookingForm")
+
+        // man ska inte kunna boka igår typ
+        const today = new Date().toISOString().split("T")[0]
+        dateInput.min = today
+
+        staffSelect.addEventListener("change", getTimes)
+        serviceSelect.addEventListener("change", getTimes)
+        dateInput.addEventListener("change", getTimes)
+
+        timeSelect.addEventListener("change", updateSubmitBtn)
+        staffSelect.addEventListener("change", updateSubmitBtn)
+        serviceSelect.addEventListener("change", updateSubmitBtn)
+        dateInput.addEventListener("change", updateSubmitBtn)
+
+        function updateSubmitBtn() {
+            const allFilled =
+                staffSelect.value !== "" &&
+                serviceSelect.value !== "" &&
+                dateInput.value !== "" &&
+                timeSelect.value !== ""
+
+            submitBtn.disabled = !allFilled
+        }
+
+        bookingForm.addEventListener("submit", () => {
+            submitBtn.disabled = true
+            submitBtn.textContent = "Bokar..."
+        })
+
+        async function getTimes() {
+            const staffVal = staffSelect.value
+            const serviceVal = serviceSelect.value
+            const dateVal = dateInput.value
+
+            submitBtn.disabled = true
+            timeHint.classList.remove("hidden")
+            timeSelect.disabled = true
+            timeSelect.innerHTML = `<option value="">Laddar tider...</option>`
+
+            if (staffVal === "" || serviceVal === "" || dateVal === "") {
+                timeHint.classList.add("hidden")
+                timeSelect.disabled = false
+                timeSelect.innerHTML = `<option value="" disabled selected>Välj först frisör, tjänst och datum</option>`
+                return
+            }
+
+            try {
+                const response = await fetch(
+                    `/available-times?service_id=${serviceVal}&staff_id=${staffVal}&date=${dateVal}`
+                )
+                const result = await response.json()
+
+                timeSelect.innerHTML = `<option value="">Välj tid</option>`
+
+                if (!Array.isArray(result)) {
+                    timeSelect.innerHTML = `<option value="" disabled>${result.message || "Inga tider"}</option>`
+                    return
+                }
+
+                if (result.length === 0) {
+                    timeSelect.innerHTML = `<option value="" disabled>Inga lediga tider</option>`
+                    return
+                }
+
+                result.forEach((slot) => {
+                    timeSelect.innerHTML += `<option value="${slot}">${slot}</option>`
+                })
+
+            } catch (error) {
+                console.error(error)
+                timeSelect.innerHTML = `<option value="" disabled>Kunde inte hämta tider</option>`
+            } finally {
+                timeHint.classList.add("hidden")
+                timeSelect.disabled = false
+                updateSubmitBtn()
+            }
+        }
+
+        // om man kom från tjänstesidan med förvad tjänst
+        if (serviceSelect.value) {
+            getTimes()
+        }
+    </script>
+</body>
+
+</html>
